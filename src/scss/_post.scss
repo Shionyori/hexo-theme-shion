@@ -78,7 +78,11 @@
   color: #fcd34d;
 }
 
-.post-content {
+// Post body and standalone pages (About, etc.) share one prose stylesheet:
+// the reset strips list markers/tables globally, so every markdown element and
+// tag plugin ({% note %}, {% image %}, {% blockquote %} …) is styled here.
+.post-content,
+.page-content {
   font-family: var(--font-reading);
   font-size: var(--font-size-reading);
   line-height: var(--line-height-reading);
@@ -564,22 +568,24 @@
     }
   }
 
-  // Divider between article content and supplementary info
-  &::after {
-    content: '';
-    display: block;
-    width: 100%;
-    height: 1px;
-    margin: var(--spacing-2xl) 0 0;
-    background: linear-gradient(
-      90deg,
-      transparent 0%,
-      var(--color-primary-light) 8%,
-      var(--color-primary) 50%,
-      var(--color-primary-light) 92%,
-      transparent 100%
-    );
-  }
+}
+
+// Divider between article content and supplementary info (posts only — a page
+// has no copyright/nav block, so a trailing rule would dangle).
+.post-content::after {
+  content: '';
+  display: block;
+  width: 100%;
+  height: 1px;
+  margin: var(--spacing-2xl) 0 0;
+  background: linear-gradient(
+    90deg,
+    transparent 0%,
+    var(--color-primary-light) 8%,
+    var(--color-primary) 50%,
+    var(--color-primary-light) 92%,
+    transparent 100%
+  );
 }
 
 .post-copyright {
@@ -741,22 +747,6 @@
   .page-title {
     font-size: var(--font-size-4xl);
     margin-bottom: var(--spacing-xl);
-  }
-}
-
-// Standalone pages (About, etc.) share the post reading size so the same
-// prose does not look smaller than an article.
-.page-content {
-  font-family: var(--font-reading);
-  font-size: var(--font-size-reading);
-  line-height: var(--line-height-reading);
-  word-break: normal;
-  overflow-wrap: break-word;
-
-  p {
-    margin-bottom: 0.9em;
-    line-height: var(--line-height-reading);
-    text-wrap: pretty;
   }
 }
 
