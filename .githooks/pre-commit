@@ -1,0 +1,32 @@
+#!/bin/sh
+# Pre-commit hook — auto-format staged files with Prettier.
+#
+# The CI workflow fails the whole run when `npm run format:check` finds an
+# unformatted file (a single stray blank line in an .scss file was enough), so
+# fix it here instead of pushing and waiting for the red build.
+#
+# Installed automatically by `npm install` / `npm ci` via the "prepare" script
+# in package.json, which points core.hooksPath at this directory. To enable it
+# manually: `npm run hooks:install`.
+
+set -e
+
+if [ ! -x node_modules/.bin/prettier ]; then
+  echo "pre-commit: prettier not installed, skipping (run \`npm install\`)" >&2
+  exit 0
+fi
+
+# Staged paths go through a NUL-delimited temp file: a shell variable would
+# swallow the separators, and filenames can contain spaces/newlines.
+list=$(mktemp)
+trap 'rm -f "$list"' EXIT
+
+# Only the extensions the CI check covers; ACMR skips deletions.
+git diff --cached --name-only --diff-filter=ACMR -z -- \
+  '*.ts' '*.scss' '*.json' '*.md' '*.yml' '*.yaml' >"$list"
+
+[ -s "$list" ] || exit 0
+
+xargs -0 ./node_modules/.bin/prettier --write --log-level warn -- <"$list"
+# Re-stage so the formatted content is what actually gets committed.
+xargs -0 git add -- <"$list"

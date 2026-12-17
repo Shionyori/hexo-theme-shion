@@ -20,7 +20,9 @@
     "preview": "npm run build && npm run sync && npm run demo:clean && npm run demo:generate && npm run demo:server",
     "clean": "rm -rf source/css/* source/js/* scripts/*",
     "format:check": "prettier --check \"**/*.{ts,scss,json,md,yml,yaml}\"",
-    "format": "prettier --write \"**/*.{ts,scss,json,md,yml,yaml}\""
+    "format": "prettier --write \"**/*.{ts,scss,json,md,yml,yaml}\"",
+    "hooks:install": "git config core.hooksPath .githooks",
+    "prepare": "git config core.hooksPath .githooks || true"
   },
   "devDependencies": {
     "@types/node": "^25.9.1",
